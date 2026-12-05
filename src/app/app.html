@@ -1,0 +1,137 @@
+<div class="page-shell">
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Guía de la Grieta, inicio">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>GUÍA DE LA <strong>GRIETA</strong></span>
+    </a>
+    <span class="header-note">TU PRIMER PASO EN RUNATERRA</span>
+  </header>
+
+  <main id="inicio">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">CONOCE TU LUGAR EN LA GRIETA</p>
+      <h1 id="page-title">Encuentra tu <span>rol</span></h1>
+      <p class="hero-copy">Una guía rápida para descubrir qué hace cada posición y qué campeones pueden ayudarte a empezar.</p>
+      <div class="hero-rule"><span></span><i>✦</i><span></span></div>
+    </section>
+
+    <nav class="section-tabs" aria-label="Secciones de la guía">
+      <button type="button" [class.active]="section() === 'roles'" [attr.aria-pressed]="section() === 'roles'" (click)="setSection('roles')">Roles</button>
+      <button type="button" [class.active]="section() === 'champions'" [attr.aria-pressed]="section() === 'champions'" (click)="setSection('champions')">Todos los campeones <span>✦</span></button>
+    </nav>
+
+    @if (section() === 'roles') {
+    <section class="explorer" aria-label="Explorar roles y campeones">
+      <div class="toolbar">
+        <nav class="role-tabs" aria-label="Filtrar por rol">
+          @for (filter of filters; track filter.id) {
+            <button type="button" class="tab" [class.active]="activeFilter() === filter.id"
+              [attr.aria-pressed]="activeFilter() === filter.id" (click)="setFilter(filter.id)">
+              {{ filter.label }}
+            </button>
+          }
+        </nav>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input #search type="search" placeholder="Buscar rol o campeón..." aria-label="Buscar rol o campeón"
+            [value]="searchTerm()" (input)="updateSearch(search.value)" />
+          <kbd>/</kbd>
+        </label>
+      </div>
+
+      @if (visibleRoles().length > 0) {
+        <div class="role-grid">
+          @for (role of visibleRoles(); track role.id) {
+            <article class="role-card">
+              <div class="role-heading">
+                <div><span class="role-index">POSICIÓN · {{ role.position }}</span><h2>{{ role.name }}</h2></div>
+                <span class="role-emblem" aria-hidden="true">{{ role.id === 'jungle' ? '⌖' : role.id === 'mid' ? '◇' : role.id === 'adc' ? '➶' : role.id === 'support' ? '✧' : '⬡' }}</span>
+              </div>
+              <p class="role-description">{{ role.function }}</p>
+              <div class="role-meta">
+                <span class="badge"><span class="badge-dot"></span>{{ role.difficulty }}</span>
+                <span class="play-style">{{ role.playStyle }}</span>
+              </div>
+              <div class="champion-list">
+                @for (item of role.champions; track item.name) {
+                  <button type="button" class="champion-row" (click)="openChampion(role, item)" [attr.aria-label]="'Ver detalles de ' + item.name">
+                    <span class="portrait-wrap"><img [src]="item.imageUrl" [alt]="'Arte de ' + item.name" loading="lazy" /></span>
+                    <span class="champion-info"><strong>{{ item.name }}</strong><span>{{ item.class }}</span></span>
+                    <span class="champion-arrow" aria-hidden="true">↗</span>
+                  </button>
+                }
+              </div>
+              <footer class="card-footer"><span>CAMPEONES PARA EMPEZAR</span><span>03</span></footer>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-state"><span>⌕</span><h2>No encontramos resultados</h2><p>Prueba con otro rol o nombre de campeón.</p></div>
+      }
+    </section>
+    } @else {
+      <section class="explorer catalog-section" aria-label="Catálogo de campeones y builds">
+        <div class="catalog-intro"><div><p class="eyebrow">ELENCO DE RUNATERRA</p><h2>Todos los campeones</h2></div><p>Explora el catálogo y consulta builds recomendadas actualizadas por la comunidad.</p></div>
+        <div class="toolbar catalog-toolbar">
+          <span class="catalog-count">{{ visibleCatalog().length }} CAMPEONES</span>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input #catalogSearch type="search" placeholder="Buscar campeón..." aria-label="Buscar campeón" [value]="searchTerm()" (input)="updateSearch(catalogSearch.value)" /><kbd>/</kbd></label>
+        </div>
+        @if (catalogLoading()) {
+          <div class="empty-state"><span class="loading-mark">✦</span><h2>Cargando campeones</h2><p>Estamos consultando el catálogo de Riot Games.</p></div>
+        } @else if (catalogError()) {
+          <div class="empty-state"><span>⌕</span><h2>No pudimos cargar el catálogo</h2><p>Revisa tu conexión e inténtalo de nuevo.</p><button class="retry-button" type="button" (click)="setSection('champions')">Reintentar</button></div>
+        } @else if (visibleCatalog().length > 0) {
+          <div class="catalog-grid">
+            @for (item of visibleCatalog(); track item.id) {
+              <article class="catalog-card">
+                <button class="catalog-detail-button" type="button" (click)="openCatalogChampion(item)" [attr.aria-label]="'Ver descripción de ' + item.name">
+                  <img [src]="item.imageUrl" [alt]="'Icono de ' + item.name" loading="lazy" />
+                  <span class="catalog-info"><strong>{{ item.name }}</strong><span>{{ item.title }}</span><span class="catalog-class">{{ item.tags.join(' · ') }}</span></span>
+                </button>
+                <a class="build-link" [href]="item.buildUrl" target="_blank" rel="noopener noreferrer">Ver build <span aria-hidden="true">↗</span></a>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state"><span>⌕</span><h2>No encontramos ese campeón</h2><p>Prueba con otro nombre.</p></div>
+        }
+      </section>
+    }
+  </main>
+
+  <footer class="site-footer"><span>HECHO PARA NUEVOS INVOCADORES</span><span>LA GRIETA TE ESPERA <i>✦</i></span></footer>
+</div>
+
+@if (selectedChampion(); as selection) {
+  <div class="modal-backdrop" (click)="closeChampion()" (keydown.escape)="closeChampion()">
+    <section class="champion-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Detalles de ' + selection.champion.name" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close" aria-label="Cerrar detalle" (click)="closeChampion()">×</button>
+      <div class="modal-art" [style.background-image]="'linear-gradient(0deg, #07111b 0%, transparent 70%), url(' + selection.champion.imageUrl + ')'"></div>
+      <div class="modal-content">
+        <p class="eyebrow">{{ selection.role.name }} · {{ selection.role.position }}</p>
+        <h2>{{ selection.champion.name }}</h2>
+        <div class="modal-badges"><span class="badge">{{ selection.champion.class }}</span><span class="badge"><span class="badge-dot"></span>{{ selection.champion.difficulty }}</span></div>
+        <p class="modal-description">{{ selection.champion.description }}</p>
+        <div class="tip-box"><span>CONSEJO PARA EMPEZAR</span><p>{{ selection.champion.tip }}</p></div>
+        <p class="top-reason"><strong>¿Por qué recomendarlo?</strong> {{ selection.champion.reason }}</p>
+      </div>
+    </section>
+  </div>
+}
+
+@if (selectedCatalogChampion(); as item) {
+  <div class="modal-backdrop" (click)="closeChampion()">
+    <section class="champion-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Detalles de ' + item.name" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close" aria-label="Cerrar detalle" (click)="closeChampion()">×</button>
+      <div class="modal-art catalog-modal-art" [style.background-image]="'linear-gradient(0deg, #07111b 0%, transparent 70%), url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/' + item.id + '_0.jpg)'"></div>
+      <div class="modal-content">
+        <p class="eyebrow">CAMPEÓN · {{ item.title }}</p>
+        <h2>{{ item.name }}</h2>
+        <div class="modal-badges"><span class="badge">{{ item.tags.join(' · ') }}</span><span class="badge"><span class="badge-dot"></span>{{ difficultyLabel(item.info.difficulty) }}</span></div>
+        <p class="modal-description">{{ item.blurb }}</p>
+        <div class="tip-box"><span>DESCRIPCIÓN</span><p>{{ item.lore }}</p></div>
+        <a class="build-link modal-build-link" [href]="item.buildUrl" target="_blank" rel="noopener noreferrer">Consultar build recomendada <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
+}
